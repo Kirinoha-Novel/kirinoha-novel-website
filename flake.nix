@@ -20,6 +20,7 @@
             wrangler
             agent-browser
             chromium
+            gitleaks
           ];
           shellHook = ''
             export AGENT_BROWSER_EXECUTABLE_PATH="${pkgs.chromium}/bin/chromium"

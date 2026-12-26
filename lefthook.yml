@@ -1,0 +1,13 @@
+pre-commit:
+  jobs:
+    - name: fmt
+      glob: "*.{js,mjs,cjs,ts,tsx,css,md,html,json,jsonc,yaml,yml}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run lint
+    # includes the type check
+    - name: build
+      run: npm run build
+    - name: gitleaks
+      run: gitleaks git --staged --no-banner --redact
