@@ -9,7 +9,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 const PORT = 8798;
 const ORIGIN = `http://localhost:${PORT}`;
 const START_TIMEOUT_MS = 60_000;
-const BROWSER_TIMEOUT_MS = 30_000;
+// agent-browser stops waiting for a response after about 30 seconds, and older
+// versions then send the command again: stay below that
+const BROWSER_TIMEOUT_MS = 20_000;
 // `text` must exist only in the rendered page, not in index.html
 const ROUTES = [
   { path: "/", text: "Archive" },
