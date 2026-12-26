@@ -42,7 +42,7 @@
       "enabled": false
     },
     {
-      "description": "Flake inputs have no release date, so a waiting period would hold this update forever. It gets its own pull request, so it and package-lock.json cannot block each other",
+      "description": "Renovate gets no release date for flake.lock updates, so a waiting period would hold them forever. It gets its own pull request, so it and package-lock.json cannot block each other",
       "matchManagers": ["nix"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null,
