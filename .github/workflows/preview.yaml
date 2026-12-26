@@ -100,7 +100,9 @@ jobs:
             </tbody>
           </table>
           EOF
+      # flake-update starts this workflow without a pull request
       - name: Comment Preview Summary
+        if: ${{ github.event_name == 'pull_request' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
