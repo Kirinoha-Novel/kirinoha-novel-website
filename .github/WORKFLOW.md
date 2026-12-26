@@ -27,9 +27,13 @@
 
 ## `flake.lock` を Renovate で更新する理由
 
-`main` は PR を必須にしているので、workflow から直接 push する方式は使えません。Renovate の PR なら通常の必須チェックがそのまま動き、merge 後のデプロイも起動します。CI はすべて `nix develop` の中で動くため、更新で壊れればチェックが落ちます。
+`main` の ruleset は PR を必須にしていて、例外も設定していません。そのため、workflow から `main` に直接 push する方式は、ruleset を緩めない限り使えません。Renovate の PR なら、ruleset を変えずに通常の必須チェックを通して merge できます。
 
-flake の入力には公開日の情報がないので、7 日の待機は付けられません。
+lint、ビルド、スモークテストは `nix develop` の中で動くので、Node.js や npm の更新で壊れればチェックで気づけます。次のものは確認できません。
+
+- `flake.nix` の `wrangler` と `corepack`。CI では使っていません。プレビューとデプロイは、Nix の外で `wrangler-action` が行います。
+
+7 日の待機は付けていません。Renovate は flake の更新の公開日を取得できず、待機を設定すると保留されたままになるためです。待機が必要になったら、nixpkgs のブランチの push 履歴から 7 日以上前のコミットを選んで固定する仕組みを、別に作る必要があります。
 
 ## チェックでは見つからないもの
 
