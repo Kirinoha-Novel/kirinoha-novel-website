@@ -47,6 +47,8 @@ cd kirinoha-novel
 npm install
 ```
 
+このとき、コミット前の自動チェック（[pre-commit](#コミット前の自動チェックpre-commit)）も有効になります。
+
 ## 開発サーバーの起動
 
 ```sh
@@ -61,6 +63,29 @@ npm run build
 # preview command
 npm run preview
 ```
+
+## フォーマットとリント
+
+```sh
+# format
+npm run fmt
+# lint
+npm run lint
+```
+
+## コミット前の自動チェック（pre-commit）
+
+コミットすると、husky と lint-staged が、ステージしたファイルだけを自動でチェックします。
+
+| ファイル                                            | 実行するもの              |
+| --------------------------------------------------- | ------------------------- |
+| `js`, `mjs`, `cjs`, `ts`, `tsx`                     | ESLint、Prettier での整形 |
+| `css`, `md`, `html`, `json`, `jsonc`, `yaml`, `yml` | Prettier での整形         |
+
+- 整形の結果は、そのままコミットに含まれます。
+- ESLint のエラーがあると、コミットは中止されます。直してから、もう一度コミットしてください。
+- 対象と実行するコマンドは `.lintstagedrc.cjs`、フック本体は `.husky/pre-commit` にあります。
+- コミットするときは、Node.js が使える環境（`nix develop` など）で実行してください。
 
 ## スモークテスト
 
@@ -432,4 +457,4 @@ html:has(.container) {
 - サイト内のページへのリンクは、`<a href>` ではなく react-router の `Link` を使います。ページを再読み込みせずに移動でき、移動先は先頭から表示されます。
 - 手帳デザインのリンクは下線なしが基本です。ボタンとして見せたいリンクには `notebook.pill` を使ってください。
 - CSS のコメントは英語で、「何をしているか」より「なぜそうしているか」を短く書きます。
-- 整形は Prettier に従います（VS Code の Prettier 拡張、または `npx prettier --write <ファイル>`）。
+- 整形は Prettier に従います（コミット時に自動で整形されます。手動なら `npm run fmt`）。
