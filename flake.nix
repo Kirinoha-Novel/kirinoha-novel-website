@@ -18,7 +18,12 @@
             nodejs
             corepack
             wrangler
+            agent-browser
+            chromium
           ];
+          shellHook = ''
+            export AGENT_BROWSER_EXECUTABLE_PATH="${pkgs.chromium}/bin/chromium"
+          '';
         };
       }
     );

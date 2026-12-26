@@ -5,7 +5,7 @@
 ## Renovate による更新
 
 1. [Renovate](../renovate.json) が更新の PR を作ります。
-2. 必須チェックが動きます。`test` は lint とビルドのほか、本番ビルドを Chrome で開いて全ページが描画されるかを確認します（[`smoke-test.js`](../scripts/smoke-test.js)）。`preview` は Cloudflare にプレビューをアップロードします。
+2. 必須チェックが動きます。`test` は lint とビルドのほか、本番ビルドを agent-browser で開いて全ページが描画されるかを確認します（[`smoke-test.js`](../scripts/smoke-test.js)）。`preview` は Cloudflare にプレビューをアップロードします。
 3. すべて通れば Renovate が merge します。メジャー更新も含みます。
 4. `deploy` が `main` を Cloudflare Workers にデプロイします。
 
@@ -26,26 +26,20 @@
 
 ## `flake.lock` の更新
 
-[`flake-update`](workflows/flake-update.yaml) が、Renovate とは独立して毎週水曜 12:00 (JST) に更新します。`flake.lock` で決まるのは、開発環境と CI で使う Node.js などの版です。
+Renovate とは別に、[`flake-update`](workflows/flake-update.yaml) が毎週水曜 12:00 (JST) に更新します。`flake.lock` で決まるのは、開発環境と CI で使う Node.js、npm、agent-browser、Chromium などの版です。
 
-1. `nix flake update` を実行し、`flake-update` ブランチに push する（更新がなければ終了）
-2. そのブランチで `test` と `preview` を起動し、成功したら結果を commit status として付ける
-3. PR を作り、CodeQL が終わるのを待って `main` に merge する
-4. `deploy` を起動する
+1. `nix flake update` の結果を `flake-update` ブランチに push する。変更がなければ終わり。
+2. 更新後の環境で、必須チェックと同じ `test` と `preview` を動かす。
+3. 両方通ったときだけ PR を作り、CodeQL も通れば `main` に merge する。
+4. `deploy` を起動する。
 
-- `GITHUB_TOKEN` による push や merge では、ほかの workflow が自動では起動しません。そのため、`test`、`preview`、`deploy` を明示的に起動しています。
-- 途中で失敗すると `main` は変わらず、翌週また最新の状態で試します。最後の `deploy` の起動だけが失敗したときは、`deploy` を手動で実行してください。
+途中で失敗すると `main` は変わらず、翌週また最新の状態で試します。`deploy` の起動だけが失敗したときは、`deploy` を手動で実行してください。
+
 - 待機期間はなく、常に最新のコミットが入ります。
 - `flake.nix` の `wrangler` と `corepack` は CI で使っていないので、壊れてもチェックでは気づけません。
-- PR に、ジョブのない `test` や `preview` の失敗が残ることがあります。`flake-update` が成功していれば対応は不要です。
-- 必須チェックを変えるときは、`flake-update.yaml` の `for name in test preview` も合わせて変更してください。
+- PR の画面に `test` や `preview` の失敗が残ることがあります。Actions が作った PR ではこれらが始まらないためで、実際のチェックは手順 2 で済んでいます。
+- `test` や `preview` のジョブ名を変えるときは、`flake-update.yaml` と ruleset も直してください。
 - 60 日間リポジトリに活動がないと、GitHub が定期実行を止めます。Actions の画面から再開してください。
-
-手動で実行する場合:
-
-```sh
-gh workflow run flake-update.yaml --ref main
-```
 
 ## チェックでは見つからないもの
 

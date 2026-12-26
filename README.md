@@ -65,7 +65,7 @@ npm run preview
 
 ## スモークテスト
 
-ビルドしたサイトを Chrome で開き、全ページが描画されるかを確認します。Chrome か Chromium が必要です。
+ビルドしたサイトをブラウザで開き、全ページが描画されるかを確認します。必要な agent-browser と Chromium は `nix develop` で入ります。
 
 ```sh
 npm run build

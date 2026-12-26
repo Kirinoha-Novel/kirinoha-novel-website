@@ -9,14 +9,28 @@ on:
     branches: ['main']
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+  # flake-update.yaml runs this on its update
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to test
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
 
 jobs:
+  # flake-update.yaml reports its result under this job's name
   preview:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          ref: ${{ inputs.ref }} # empty except in flake-update.yaml: the commit of the event
           persist-credentials: false
       # Install Nix
       - name: Install Nix
@@ -40,7 +54,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: |
-            versions upload --message "Deployed a Preview by GitHub Actions: branch ${{ github.ref_name }}"
+            versions upload --message "Deployed a Preview by GitHub Actions: ${{ inputs.ref && 'flake-update' || format('branch {0}', github.ref_name) }}"
       - name: Create Preview Summary File (Success Pattern)
         id: create-success-summary
         env:
@@ -100,7 +114,7 @@ jobs:
             </tbody>
           </table>
           EOF
-      # flake-update starts this workflow without a pull request
+      # flake-update.yaml and manual runs have no pull request
       - name: Comment Preview Summary
         if: ${{ github.event_name == 'pull_request' }}
         env:
