@@ -2,7 +2,6 @@
 
 [![deploy](https://github.com/Kirinoha-Novel/kirinoha-novel-website/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/kirinoha-novel-website/actions/workflows/deploy.yaml)
 [![test](https://github.com/Kirinoha-Novel/kirinoha-novel-website/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/kirinoha-novel-website/actions/workflows/test.yaml)
-
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
