@@ -25,31 +25,12 @@
     "automergeSchedule": ["at any time"],
     "minimumReleaseAge": null
   },
-  "nix": {
-    "enabled": true
-  },
   "packageRules": [
     {
       "description": "Only the commit behind the same GitHub Actions version changed. A moved tag can mean tampering, so check it by hand",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["digest"],
       "automerge": false
-    },
-    {
-      "description": "flake.lock is refreshed as a whole once a week instead of one pull request per input",
-      "matchManagers": ["nix"],
-      "matchUpdateTypes": ["!lockFileMaintenance"],
-      "enabled": false
-    },
-    {
-      "description": "Renovate gets no release date for flake.lock updates, so a waiting period would hold them forever. It gets its own pull request, so it and package-lock.json cannot block each other",
-      "matchManagers": ["nix"],
-      "matchUpdateTypes": ["lockFileMaintenance"],
-      "minimumReleaseAge": null,
-      "groupName": "flake.lock",
-      "commitMessageAction": "Update",
-      "commitMessageTopic": "flake.lock",
-      "commitMessageExtra": ""
     }
   ]
 }

@@ -11,14 +11,23 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  # flake-update.yaml runs this on its update
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to test
+        type: string
+        required: true
 
 jobs:
+  # flake-update.yaml reports its result under this job's name
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          ref: ${{ inputs.ref }} # empty except in flake-update.yaml: the commit of the event
           persist-credentials: false
       - name: Install Nix
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
@@ -29,4 +38,6 @@ jobs:
       - name: Build Verification
         run: nix develop --command bash -c "npm ci && npm run build"
       - name: Smoke Test
+        env:
+          AGENT_BROWSER_ARGS: --no-sandbox # Ubuntu runners block the sandbox of Chrome
         run: nix develop --command bash -c "npm run test:smoke"

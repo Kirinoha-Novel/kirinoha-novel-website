@@ -64,7 +64,7 @@ npm run preview
 
 ## スモークテスト
 
-ビルドしたサイトを Chrome で開き、全ページが描画されるかを確認します。Chrome か Chromium が必要です。
+ビルドしたサイトをブラウザで開き、全ページが描画されるかを確認します。必要な agent-browser と Chromium は `nix develop` で入ります。
 
 ```sh
 npm run build
@@ -75,7 +75,7 @@ npm run test:smoke
 
 ## 依存の自動更新
 
-Renovate が依存と `flake.lock` を更新し、チェックが通れば自動で merge・デプロイします。詳しくは [.github/WORKFLOW.md](.github/WORKFLOW.md) を参照してください。
+依存は Renovate が、`flake.lock` は `flake-update` workflow が更新し、チェックが通れば自動で merge・デプロイします。詳しくは [.github/WORKFLOW.md](.github/WORKFLOW.md) を参照してください。
 
 ## `News`の更新
 

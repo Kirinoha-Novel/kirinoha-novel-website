@@ -1,0 +1,117 @@
+name: flake-update
+
+# Updates flake.lock every week, independently of Renovate. The update is merged
+# into main, through a pull request, only if every required check passes on it.
+# See .github/WORKFLOW.md.
+on:
+  schedule:
+    - cron: '0 3 * * 3' # Wednesday 12:00 JST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: flake-update
+
+env:
+  BRANCH: flake-update
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the update to its branch
+    outputs:
+      sha: ${{ steps.update.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+      - name: Update flake.lock
+        id: update
+        run: |
+          nix flake update
+          if git diff --quiet -- flake.lock; then
+            echo "flake.lock is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update flake.lock" -- flake.lock
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # test and preview run the updated tools, so they cannot write to the repository
+  test:
+    needs: update
+    if: needs.update.outputs.sha != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yaml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+
+  preview:
+    needs: update
+    if: needs.update.outputs.sha != ''
+    permissions:
+      contents: read
+      pull-requests: write # requested by the workflow, unused without a pull request
+    uses: ./.github/workflows/preview.yaml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  merge:
+    needs: [update, test, preview]
+    if: needs.update.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write # start the deploy workflow
+      contents: write # merge
+      pull-requests: write # open the pull request
+      statuses: write # report the results
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SHA: ${{ needs.update.outputs.sha }}
+    steps:
+      # The required workflows do not start on pull requests opened with
+      # GITHUB_TOKEN. The jobs above ran them, so report that as statuses.
+      - name: Report the results
+        run: |
+          for context in test preview; do
+            gh api --silent "repos/$GH_REPO/statuses/$SHA" -f state=success \
+              -f context="$context" -f description="Passed in flake-update" -f target_url="$RUN_URL"
+          done
+      # Needs the setting "Allow GitHub Actions to create and approve pull requests"
+      - name: Open the pull request
+        id: pr
+        run: |
+          # An earlier run which failed below may have left one open
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --head "$BRANCH" --base main --title "chore: update flake.lock" \
+              --body "Weekly update of \`flake.lock\`. Test result: $RUN_URL")
+          fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+      # The ruleset of main refuses the merge until CodeQL has passed on the pull request
+      - name: Merge the update into main
+        env:
+          PR: ${{ steps.pr.outputs.pr }}
+        run: |
+          for _ in $(seq 40); do
+            sleep 15
+            if gh pr merge "$PR" --merge --match-head-commit "$SHA"; then exit 0; fi
+          done
+          echo "::error::could not merge $PR"
+          exit 1
+      # Merges with GITHUB_TOKEN do not start it
+      - name: Deploy
+        run: gh workflow run deploy.yaml --ref main
