@@ -7,6 +7,7 @@
 [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com/)
+[![npm](https://img.shields.io/badge/npm-CB3837?logo=npm&logoColor=white)](https://www.npmjs.com/)
 [![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
 [![ESLint](https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
 [![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/)
@@ -61,6 +62,21 @@ npm run build
 # preview command
 npm run preview
 ```
+
+## スモークテスト
+
+ビルドしたサイトを Chrome で開き、全ページが描画されるかを確認します。Chrome か Chromium が必要です。
+
+```sh
+npm run build
+npm run test:smoke
+```
+
+ページを追加したときは、`scripts/smoke-test.js` の `ROUTES` にも追加してください。
+
+## 依存の自動更新
+
+Renovate が依存と `flake.lock` を更新し、チェックが通れば自動で merge・デプロイします。詳しくは [.github/WORKFLOW.md](.github/WORKFLOW.md) を参照してください。
 
 ## `News`の更新
 
