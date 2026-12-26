@@ -5,11 +5,11 @@ permissions:
 
 on:
   schedule:
-    - cron: '0 0 * * 0'
+    - cron: "0 0 * * 0"
   pull_request:
-    branches: ['main']
+    branches: ["main"]
   push:
-    branches: ['main']
+    branches: ["main"]
   workflow_dispatch:
   # flake-update.yaml runs this on its update
   workflow_call:

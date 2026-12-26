@@ -47,6 +47,8 @@ cd kirinoha-novel
 npm install
 ```
 
+このとき、コミット前の自動チェック（[pre-commit](#コミット前の自動チェックpre-commit)）も有効になります。
+
 ## 開発サーバーの起動
 
 ```sh
@@ -61,6 +63,29 @@ npm run build
 # preview command
 npm run preview
 ```
+
+## フォーマットとリント
+
+```sh
+# format
+npm run fmt
+# lint
+npm run lint
+```
+
+## コミット前の自動チェック（pre-commit）
+
+コミットすると、[lefthook](https://lefthook.dev/) が次のチェックを順番に実行します。どれかが失敗すると、コミットは中止されます。
+
+| チェック   | 内容                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `fmt`      | ステージしたファイルを Prettier で整形し、結果をそのままコミットに含めます |
+| `lint`     | `npm run lint`                                                             |
+| `build`    | `npm run build`（型チェックを含みます）                                    |
+| `gitleaks` | ステージした変更に、API トークンなどの秘密情報がないかを確認します         |
+
+- フックは `npm install` で有効になります。設定は `lefthook.yml` にあります。
+- gitleaks は `nix develop` で入ります。コミットは `nix develop` の中か、direnv を有効にした環境で行ってください。
 
 ## スモークテスト
 
@@ -432,4 +457,4 @@ html:has(.container) {
 - サイト内のページへのリンクは、`<a href>` ではなく react-router の `Link` を使います。ページを再読み込みせずに移動でき、移動先は先頭から表示されます。
 - 手帳デザインのリンクは下線なしが基本です。ボタンとして見せたいリンクには `notebook.pill` を使ってください。
 - CSS のコメントは英語で、「何をしているか」より「なぜそうしているか」を短く書きます。
-- 整形は Prettier に従います（VS Code の Prettier 拡張、または `npx prettier --write <ファイル>`）。
+- 整形は Prettier に従います（コミット時に自動で整形されます。手動なら `npm run fmt`）。

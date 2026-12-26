@@ -50,4 +50,3 @@ export const infoArray: InfoProps[] = [
     content: "Xでの初投稿です！",
   },
 ];
-
