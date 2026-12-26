@@ -1,8 +1,55 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended",
+    ":pinAllExceptPeerDependencies",
+    "helpers:pinGitHubActionDigests"
+  ],
   "timezone": "Asia/Tokyo",
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": true },
   "prConcurrentLimit": 0,
-  "schedule": ["* 0 * * *"]
+  "schedule": ["* 0 * * *"],
+  "automerge": true,
+  "automergeSchedule": ["* * * * 6"],
+  "platformAutomerge": false,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
+  "internalChecksFilter": "strict",
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "automerge": true,
+    "automergeSchedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "nix": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Only the commit behind the same GitHub Actions version changed. A moved tag can mean tampering, so check it by hand",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false
+    },
+    {
+      "description": "flake.lock is refreshed as a whole once a week instead of one pull request per input",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["!lockFileMaintenance"],
+      "enabled": false
+    },
+    {
+      "description": "Flake inputs have no release date, so a waiting period would hold this update forever. It gets its own pull request, so it and package-lock.json cannot block each other",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null,
+      "groupName": "flake.lock",
+      "commitMessageAction": "Update",
+      "commitMessageTopic": "flake.lock",
+      "commitMessageExtra": ""
+    }
+  ]
 }

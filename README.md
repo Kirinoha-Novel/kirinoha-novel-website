@@ -62,6 +62,21 @@ npm run build
 npm run preview
 ```
 
+## スモークテスト
+
+ビルドしたサイトを Chrome で開き、全ページが描画されるかを確認します。Chrome か Chromium が必要です。
+
+```sh
+npm run build
+npm run test:smoke
+```
+
+ページを追加したときは、`scripts/smoke-test.js` の `ROUTES` にも追加してください。
+
+## 依存の自動更新
+
+Renovate が依存と `flake.lock` を更新し、チェックが通れば自動で merge・デプロイします。詳しくは [.github/WORKFLOW.md](.github/WORKFLOW.md) を参照してください。
+
 ## `News`の更新
 
 `src/news.ts`を編集してください。
